@@ -48,6 +48,10 @@ if (-not (Test-Path -LiteralPath $Source)) { Write-Host "[ERROR] source not foun
 
 $protected = @('CLAUDE.md','STATE.md','WORKSPACE_BRIDGE.md','README.md','PROMPTS.md','.gitignore','.gitattributes','Projects.code-workspace')
 
+# When -Recurse is used, never re-process infrastructure or already-filed files.
+$excludeSegments = @('\_hub\','\_templates\','\_library\','\99_installers\','\.git\','\.vscode\','\.claude\')
+$trackLeaves = @('01_Firmware','02_Simulation','Schematics_PCB','Mechanical_CAD','04_Data','05_Results','06_Docs','99_Installers')
+
 $extMap = @{}
 foreach ($t in $cfg.tracks.PSObject.Properties) {
     foreach ($ext in $t.Value) { $extMap[$ext.ToLower()] = $t.Name }
@@ -75,6 +79,15 @@ foreach ($f in $files) {
     if ($protected -contains $name) { continue }
     if ($name.StartsWith('.') -or $name.StartsWith('_')) { continue }
 
+    # -Recurse guard: skip infra dirs and files already filed inside a track.
+    if ($Recurse) {
+        $full = $f.FullName.ToLower()
+        $skip = $false
+        foreach ($seg in $excludeSegments) { if ($full.Contains($seg)) { $skip = $true; break } }
+        if ($skip) { continue }
+        if ($trackLeaves -contains (Split-Path -Leaf (Split-Path -Parent $f.FullName))) { continue }
+    }
+
     $track = $null
     $lname = $name.ToLower()
     foreach ($kw in $kwMap.Keys) { if ($lname -like "*$kw*") { $track = $kwMap[$kw]; break } }
@@ -93,6 +106,8 @@ foreach ($f in $files) {
     if ($track -eq '99_Installers') { $thisBase = $Root } else { $thisBase = $destBase }
     $targetDir = Join-Path $thisBase ($track -replace '/', '\')
     $target    = Join-Path $targetDir $name
+    # No-op guard: if the natural target IS the file's own path, it is already filed.
+    if ([System.IO.Path]::GetFullPath($target) -ieq [System.IO.Path]::GetFullPath($f.FullName)) { continue }
     if (Test-Path -LiteralPath $target) {
         $b = [System.IO.Path]::GetFileNameWithoutExtension($name)
         $e = [System.IO.Path]::GetExtension($name)
@@ -102,8 +117,9 @@ foreach ($f in $files) {
 
     $shortTarget = $target.Replace($Root, '.')
     if ($Apply) {
-        if (-not (Test-Path -LiteralPath $targetDir)) { New-Item -ItemType Directory -Path $targetDir -Force | Out-Null }
-        Move-Item -LiteralPath $f.FullName -Destination $target
+        if (-not (Test-Path -LiteralPath $targetDir)) { New-Item -ItemType Directory -LiteralPath $targetDir -Force | Out-Null }
+        # Escape wildcard metachars ([ ]) in the destination so Move-Item matches the literal collision check.
+        Move-Item -LiteralPath $f.FullName -Destination ([System.Management.Automation.WildcardPattern]::Escape($target))
         Write-Host ("  [move] {0}  ->  {1}" -f $name, $shortTarget)
         Write-Log  ("MOVE: {0}  ->  {1}" -f $f.FullName, $target)
     } else {

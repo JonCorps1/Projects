@@ -22,7 +22,7 @@ $Root   = Split-Path -Parent $HubDir
 $Tpl    = Join-Path $Root '_templates'
 $today  = (Get-Date).ToString('yyyy-MM-dd')
 
-if ($Name -match '[\\/:\*\?"<>\|]') { Write-Host "[ERROR] illegal characters in name: $Name"; exit 1 }
+if ($Name -match '[\\/:\*\?"<>\|\[\]]') { Write-Host "[ERROR] illegal characters in name: $Name"; exit 1 }
 $proj = Join-Path $Root $Name
 
 $tracks = @(
@@ -52,7 +52,7 @@ foreach ($t in $tracks) {
   $d = Join-Path $proj $t
   if (Test-Path -LiteralPath $d) { Write-Host "  exists  $t" }
   elseif ($DryRun)              { Write-Host "  create  $t" }
-  else { New-Item -ItemType Directory -Path $d -Force | Out-Null; Write-Host "  create  $t" }
+  else { New-Item -ItemType Directory -LiteralPath $d -Force | Out-Null; Write-Host "  create  $t" }
 }
 
 foreach ($r in $renders) {
@@ -63,7 +63,7 @@ foreach ($r in $renders) {
   if ($DryRun)                            { Write-Host "  write   $($r.dst)"; continue }
   $txt  = (Get-Content -LiteralPath $src -Raw).Replace('{{PROJECT_NAME}}', $Name).Replace('{{DATE}}', $today)
   $ddir = Split-Path -Parent $dst
-  if (-not (Test-Path -LiteralPath $ddir)) { New-Item -ItemType Directory -Path $ddir -Force | Out-Null }
+  if (-not (Test-Path -LiteralPath $ddir)) { New-Item -ItemType Directory -LiteralPath $ddir -Force | Out-Null }
   Set-Content -LiteralPath $dst -Value $txt -Encoding UTF8
   Write-Host "  write   $($r.dst)"
 }
