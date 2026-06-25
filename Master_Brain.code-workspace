@@ -1,0 +1,104 @@
+{
+  "folders": [
+    { "name": "Smart Pump - Active Project", "path": "Smart_Pump_Anti_Cavitation" },
+    { "name": "Shared Libraries and Tools",  "path": "Shared_Libraries_&_Tools" },
+    { "name": "Hub and Automation",          "path": "_hub" },
+    { "name": "Snippet Library",             "path": "_Library" },
+    { "name": "Templates",                   "path": "_templates" },
+    { "name": "Workspace Root",              "path": "." }
+  ],
+  "settings": {
+    "files.autoSave": "afterDelay",
+    "files.autoSaveDelay": 800,
+    "editor.formatOnSave": true,
+    "terminal.integrated.defaultProfile.windows": "PowerShell",
+
+    "//exclude": "Declutter the 'Workspace Root' group: areas above already have their own sidebar group. Also hide caches.",
+    "files.exclude": {
+      "Smart_Pump_Anti_Cavitation": true,
+      "Shared_Libraries_&_Tools": true,
+      "_hub": true,
+      "_Library": true,
+      "_templates": true,
+      "99_Installers": true,
+      "Chats": true,
+      "**/slprj": true,
+      "**/*.asv": true,
+      "**/.pio": true,
+      "**/__pycache__": true,
+      "**/_hub/logs": true
+    },
+
+    "//watcher": "Drop heavy 3D CAD + binary build objects from the FS watcher so they never tax performance. Core dev files (.m .slx .c .cpp .kicad_sch) are intentionally NOT excluded -> stay live for the multi-agent AI environment.",
+    "files.watcherExclude": {
+      "**/.git/**": true,
+      "**/slprj/**": true,
+      "**/sccprj/**": true,
+      "**/.pio/**": true,
+      "**/build/**": true,
+      "**/__pycache__/**": true,
+      "**/_hub/logs/**": true,
+      "**/99_Installers/**": true,
+      "**/*.sldprt": true,
+      "**/*.sldasm": true,
+      "**/*.slddrw": true,
+      "**/*.step": true,
+      "**/*.stp": true,
+      "**/*.stl": true,
+      "**/*.iges": true,
+      "**/*.igs": true,
+      "**/*.3mf": true,
+      "**/*.obj": true,
+      "**/*.raw": true,
+      "**/*.fft": true,
+      "**/*.exe": true,
+      "**/*.msi": true,
+      "**/*.zip": true
+    },
+
+    "//search": "Keep search fast: skip binaries, caches, installers.",
+    "search.exclude": {
+      "**/slprj": true,
+      "**/.pio": true,
+      "**/build": true,
+      "**/__pycache__": true,
+      "**/_hub/logs": true,
+      "**/99_Installers": true,
+      "**/*.sldprt": true,
+      "**/*.step": true,
+      "**/*.stl": true,
+      "**/*.mat": true,
+      "**/*.exe": true,
+      "**/*.zip": true
+    },
+
+    "files.associations": {
+      "*.kicad_sch": "scheme",
+      "*.kicad_pcb": "scheme"
+    }
+  },
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "Projects Hub",
+        "type": "shell",
+        "command": "powershell",
+        "args": [
+          "-NoProfile", "-ExecutionPolicy", "Bypass", "-NoExit",
+          "-Command", ". '${workspaceFolder:Hub and Automation}/hub_greeting.ps1'"
+        ],
+        "presentation": { "reveal": "always", "panel": "shared", "focus": false },
+        "runOptions": { "runOn": "folderOpen" },
+        "problemMatcher": []
+      }
+    ]
+  },
+  "extensions": {
+    "recommendations": [
+      "ms-vscode.powershell",
+      "github.copilot",
+      "platformio.platformio-ide"
+    ]
+  }
+}

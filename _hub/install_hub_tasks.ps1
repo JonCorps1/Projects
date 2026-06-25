@@ -2,8 +2,9 @@
     install_hub_tasks.ps1  --  Register Projects-workspace automation tasks.
     ---------------------------------------------------------------------------
     Registers (as the CURRENT user, no admin):
-      * Projects_GitHub_Mirror : git_projects_mirror.ps1, every 10 min + at logon.
-      * Projects_File_Sorter    : sort_projects.ps1 -Apply, hourly  (ONLY if you
+      * Projects_Workstation_Sync : sync_workstation.ps1 -Quiet, every 10 min + at
+                                    logon (two-way GitHub sync across PC + Laptop).
+      * Projects_File_Sorter      : sort_projects.ps1 -Apply -Quiet, hourly  (ONLY if you
                                   pass -WithSorter; off by default so nothing
                                   moves on its own until you have reviewed a
                                   dry-run and explicitly opted in).
@@ -19,9 +20,15 @@
 param([switch]$WithSorter)
 $ErrorActionPreference = 'Stop'
 
-$HubDir   = $PSScriptRoot
-$MirrorPs = Join-Path $HubDir 'git_projects_mirror.ps1'
-$SortPs   = Join-Path $HubDir 'sort_projects.ps1'
+$HubDir = $PSScriptRoot
+$SyncPs = Join-Path $HubDir 'sync_workstation.ps1'
+$SortPs = Join-Path $HubDir 'sort_projects.ps1'
+
+# Migration: remove the superseded mirror task if it lingers from a prior install.
+if (Get-ScheduledTask -TaskName 'Projects_GitHub_Mirror' -ErrorAction SilentlyContinue) {
+    Unregister-ScheduledTask -TaskName 'Projects_GitHub_Mirror' -Confirm:$false
+    Write-Host "[i] Removed legacy task: Projects_GitHub_Mirror (replaced by Projects_Workstation_Sync)"
+}
 
 function Register-Hub {
     param([string]$TaskName, [string]$ScriptPath, [string]$ExtraArgs, [string]$Desc)
@@ -42,13 +49,13 @@ function Register-Hub {
     Write-Host "[OK] Registered task: $TaskName"
 }
 
-Register-Hub -TaskName 'Projects_GitHub_Mirror' -ScriptPath $MirrorPs -ExtraArgs '' `
-    -Desc 'Mirror the Projects workspace to GitHub (every 10 min + at logon).'
+Register-Hub -TaskName 'Projects_Workstation_Sync' -ScriptPath $SyncPs -ExtraArgs '-Quiet' `
+    -Desc 'Two-way GitHub sync of the Projects workspace across PC + Laptop (every 10 min + at logon).'
 
 if ($WithSorter) {
     # Hourly auto-apply sorter. Every move is logged (logs\sort.log) and recoverable.
     $sortAction = New-ScheduledTaskAction -Execute 'powershell.exe' `
-        -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$SortPs`" -Apply"
+        -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$SortPs`" -Apply -Quiet"
     $sortTrig = New-ScheduledTaskTrigger -Once -At (Get-Date) `
         -RepetitionInterval (New-TimeSpan -Hours 1) -RepetitionDuration (New-TimeSpan -Days 3650)
     $principal = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType Interactive

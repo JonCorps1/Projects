@@ -39,7 +39,7 @@ function Show-Header {
     Write-Host "    [3]  Sort loose files  (DRY-RUN preview)"
     Write-Host "    [4]  Sort loose files  (APPLY - moves files, every move logged)"
     Write-Host "    [5]  Compose a shared AI prompt  (all agents read it)"
-    Write-Host "    [6]  Sync workspace to GitHub"
+    Write-Host "    [6]  Sync workspace to GitHub  (two-way: pull + commit + push)"
     Write-Host "    [7]  List projects"
     Write-Host "    [0]  Exit"
     Write-Host "  ============================================================"
@@ -113,7 +113,7 @@ while ($go) {
                 Read-Host "  [Enter] to continue"
             }
             '5' { Compose-Prompt }
-            '6' { & (Join-Path $HubDir 'git_projects_mirror.ps1'); Read-Host "  [Enter] to continue" }
+            '6' { & (Join-Path $HubDir 'sync_workstation.ps1'); Read-Host "  [Enter] to continue" }
             '7' { Get-Projects | ForEach-Object { Write-Host "    - $_" }; Read-Host "  [Enter] to continue" }
             '0' { $go = $false; Clear-Host; Write-Host "`n  Hub closed. Type  open_hub  or run open_hub.bat to reopen.`n" }
             default { Write-Host "  [!] '$choice' is not a valid choice."; Start-Sleep -Milliseconds 800 }

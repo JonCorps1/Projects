@@ -41,6 +41,13 @@ these rules locally; this file is the global default.
 The track <-> file-type mapping is defined **once** in `_hub/file_routing.json`.
 Do not hard-code routing anywhere else.
 
+**Two shared, non-project folders (do not confuse them):**
+
+| Folder | Purpose | Filled by |
+|--------|---------|-----------|
+| `Shared_Libraries_&_Tools/` | Global **tool/config assets** shared by every project: `SOLIDWORKS/`, `Arduino/`, `PlatformIO/`, `LTspice/`. | Migration + sorter `globalTracks`/`globalKeywords` (always wins over a project, like installers). |
+| `_Library/` | Auto-filed **code/doc snippets** with the project taxonomy (`01_Firmware`..`06_Docs`); the sorter's default destination when no `-Project` is given. | Sorter (default bucket). |
+
 ---
 
 ## 3. The `_hub` control center
@@ -53,8 +60,9 @@ Do not hard-code routing anywhere else.
 | `new_project.ps1` | Generalized scaffolder: `-Name X` builds the full taxonomy + renders templates. Never overwrites. |
 | `sort_projects.ps1` | Safe sorter. **DRY-RUN by default**; `-Apply` to move; never overwrites/deletes; logs every action. |
 | `file_routing.json` | Single source of truth for file-type -> track routing. |
-| `git_projects_mirror.ps1` | `add -A` -> conditional commit -> push if `origin` exists. Logged. |
-| `install_hub_tasks.ps1` | Registers the GitHub-mirror task (and, with `-WithSorter`, the hourly auto-sort). |
+| `sync_workstation.ps1` | **Cross-device two-way sync**: commit local -> `pull --rebase --autostash` (incorporates the other device) -> push. Aborts safely on conflict (never a broken repo). `-Quiet` for background. Logged. |
+| `install_hub_tasks.ps1` | Registers `Projects_Workstation_Sync` (every 10 min + logon) and, with `-WithSorter`, the hourly silent auto-sort. Auto-removes the legacy `Projects_GitHub_Mirror` task. |
+| `.git/hooks/post-commit` | Instant propagation: push-only (never commits -> no loop) so a commit on one device is on GitHub immediately. |
 | `_templates/` | Template pack rendered by `new_project.ps1`. |
 
 ---

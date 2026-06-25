@@ -1,6 +1,6 @@
 # STATE.md - Projects Workspace Live Ledger
 
-**Root:** `...\Documents\Projects`  ·  **Last updated:** 2026-06-25
+**Root:** `...\Documents\Projects`  ·  **Last updated:** 2026-06-26
 
 ---
 
@@ -14,6 +14,10 @@
 - [x] Git + OneDrive sync-proofing (`.gitignore`, `.gitattributes`).
 - [x] MATLAB userpath path-linked to `Projects` (non-destructive; thesis projects untouched).
 - [x] "Agents on open" wiring: PowerShell profile greeting + VS Code folder-open task.
+- [x] `Shared_Libraries_&_Tools/` global tool container (SOLIDWORKS, Arduino, PlatformIO, LTspice migrated out of root).
+- [x] Sorter v2: `globalTracks` routing to the shared container + `-Quiet` silent telemetry + hidden error log.
+- [x] `sync_workstation.ps1` two-way cross-device sync (pull-rebase + commit + push; supersedes `git_projects_mirror.ps1`) + push-only `post-commit` hook for instant propagation.
+- [x] `Master_Brain.code-workspace` multi-root cockpit: named sidebar groups + CAD/binary watcher exclusions (core dev files stay watched).
 
 ## Phase 2 - Mathematical Simulation Model Integration  -  [PENDING]
 
@@ -26,9 +30,14 @@
 ---
 
 ### Pending USER actions (cannot be done from the agent sandbox)
-- [ ] `git remote add origin <url>` for the Projects repo, then `git push -u origin main`.
-- [ ] Run `_hub\install_hub_tasks.ps1` from an interactive PowerShell (scheduled-task
-      registration is denied to the sandbox: HRESULT 0x80070005).
+- [ ] Link the GitHub remote for THIS Projects repo (separate from the MATLAB `matworks`
+      mirror), then first push:
+        `git remote add origin https://github.com/<you>/<projects-repo>.git`
+        `git push -u origin main`
+      After that, `sync_workstation.ps1` + the post-commit hook handle PC<->Laptop sync.
+- [ ] Run `_hub\install_hub_tasks.ps1` from an interactive PowerShell to register
+      `Projects_Workstation_Sync` (scheduled-task registration is denied to the
+      sandbox: HRESULT 0x80070005).
 - [ ] (If desired) re-share the MATLAB MCP session: in MATLAB run `shareMATLABSession`.
 - [ ] Right-click the `Projects` folder -> "Always keep on this device" to stop OneDrive
       Files On-Demand from dehydrating cloud-only files (which makes Git report phantom

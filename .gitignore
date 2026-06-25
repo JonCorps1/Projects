@@ -78,8 +78,11 @@ env/
 !**/04_Data/**/*.mat
 !**/05_Results/**/*.mat
 
-# --- Hub runtime logs (regenerated each run) ---
+# --- Hub runtime logs (regenerated each run; incl. hidden error logs) ---
 _hub/logs/
+
+# --- AI chat exports / session logs (local context, not engineering source) ---
+Chats/
 
 # --- Tooling ---
 .idea/
