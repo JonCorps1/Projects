@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "description": "Single source of truth: maps file types to per-project tracks. Consumed by sort_projects.ps1 and documented by CLAUDE.md. Edit here only.",
+  "version": 2,
+  "description": "Single source of truth: maps file types to destinations. Consumed by sort_projects.ps1 and documented by CLAUDE.md. Edit here only. v2 adds globalTracks: tool/config assets that ALWAYS route to Shared_Libraries_&_Tools (regardless of -Project), mirroring the installers-always-global rule.",
   "tracks": {
     "01_Firmware": [".ino", ".cpp", ".cc", ".cxx", ".c", ".h", ".hpp", ".s"],
     "02_Simulation": [".m", ".slx", ".mdl", ".mlx", ".mlapp", ".mat_model"],
@@ -11,6 +11,18 @@
     "06_Docs": [".md", ".docx", ".doc", ".pdf", ".pptx", ".rtf", ".tex"],
     "99_Installers": [".exe", ".msi", ".msix", ".appx", ".zip", ".7z", ".rar", ".iso", ".dmg"]
   },
+  "globalTracks": {
+    "LTspice": [".asc", ".asy", ".plt", ".fft", ".op.raw"],
+    "SOLIDWORKS": [".sldreg", ".prtdot", ".asmdot", ".drwdot", ".sldlfp"],
+    "Arduino": [],
+    "PlatformIO": []
+  },
+  "globalKeywords": {
+    "platformio": "PlatformIO",
+    "swsettings": "SOLIDWORKS",
+    "ltspice": "LTspice",
+    "keyboardshortcutsbackup": "LTspice"
+  },
   "filenameKeywords": {
     "datasheet": "04_Data",
     "-ds-": "04_Data",
@@ -18,5 +30,5 @@
     "writeup": "06_Docs",
     "report": "06_Docs"
   },
-  "notes": "Loose .pdf default to 06_Docs, but any filename containing 'datasheet' routes to 04_Data. Installers route to the gitignored, global 99_Installers (never into a project). Files with no rule are left in place and logged as UNMATCHED."
+  "notes": "Resolution order per loose file: 1) globalKeywords / globalTracks -> Shared_Libraries_&_Tools\\<Tool> (overrides project, like installers). 2) installers -> root\\99_Installers. 3) filenameKeywords -> project track. 4) extension -> project track. Generic CAD parts (.sldprt/.step/.stl) stay project deliverables and route to 03_Hardware\\Mechanical_CAD; only SolidWorks SETTINGS/registry files (.sldreg/.prtdot...) are global. Files with no rule are left in place and logged as UNMATCHED. Nothing is ever overwritten or deleted."
 }
