@@ -1,0 +1,85 @@
+# ===========================================================================
+#  Projects workspace .gitignore
+#  Tracks source + configs + docs; blocks OneDrive/Git races, build junk,
+#  and heavy binaries/installers. Engineering-grade, multi-software.
+# ===========================================================================
+
+# --- Microsoft OneDrive system clutter ---
+~$*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+*.tmp
+
+# --- MATLAB / Simulink compile caches ---
+slprj/
+**/slprj/
+sccprj/
+*.slxc
+*.mex*
+*.asv
+*.autosave
+*.m~
+_manifest.mat
+work/
+**/work/
+codegen/
+.SimulinkProject/
+**/resources/project/
+
+# --- KiCad layout backups / caches ---
+*-bak
+*.bak
+*.kicad_prl
+*_autosave-*
+_autosave-*
+fp-info-cache
+*-backups/
+
+# --- FreeCAD transactional history / logs ---
+*.FCStd1
+*.FCBak
+*.log
+
+# --- VS Code workspace-local telemetry (keep settings.json) ---
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/extensions.json
+.vscode/ipch/
+*.suo
+*.user
+
+# --- PlatformIO / Arduino / Python build output ---
+.pio/
+.pioenvs/
+build/
+**/build/
+__pycache__/
+*.pyc
+.venv/
+env/
+
+# --- Heavy binaries / installers (kept local, never mirrored) ---
+99_Installers/
+*.exe
+*.msi
+*.msix
+*.appx
+*.zip
+*.7z
+*.rar
+*.iso
+*.dmg
+
+# --- .MAT: ignore by default, keep project data + results ---
+*.mat
+!**/04_Data/**/*.mat
+!**/05_Results/**/*.mat
+
+# --- Hub runtime logs (regenerated each run) ---
+_hub/logs/
+
+# --- Tooling ---
+.idea/

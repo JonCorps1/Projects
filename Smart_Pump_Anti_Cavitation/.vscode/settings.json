@@ -1,0 +1,32 @@
+{
+  "// project": "Smart_Pump_Anti_Cavitation - workspace settings (2026-06-25)",
+
+  "files.autoSave": "afterDelay",
+  "files.autoSaveDelay": 800,
+  "editor.formatOnSave": true,
+  "editor.formatOnPaste": true,
+
+  "// sidebar declutter": "Hidden from Explorer; terminal/ripgrep search is unaffected.",
+  "files.exclude": {
+    "**/slprj": true,
+    "**/*.asv": true,
+    "**/*.slxc": true,
+    "**/.pio": true,
+    "**/build": true,
+    "**/__pycache__": true,
+    "**/*-bak": true,
+    "**/*.kicad_prl": true,
+    "**/fp-info-cache": true,
+    "**/*.FCStd1": true,
+    "**/*.FCBak": true,
+    "**/Thumbs.db": true,
+    "**/Desktop.ini": true
+  },
+
+  "search.useIgnoreFiles": true,
+  "search.exclude": {
+    "**/99_Installers": true
+  },
+
+  "terminal.integrated.defaultProfile.windows": "PowerShell"
+}

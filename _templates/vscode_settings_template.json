@@ -1,0 +1,34 @@
+{
+  "// project": "{{PROJECT_NAME}} - workspace settings (rendered {{DATE}})",
+
+  "files.autoSave": "afterDelay",
+  "files.autoSaveDelay": 800,
+  "editor.formatOnSave": true,
+  "editor.formatOnPaste": true,
+
+  "// sidebar declutter": "Hidden from the Explorer tree. Terminal/ripgrep search is unaffected (it does not use files.exclude).",
+  "files.exclude": {
+    "**/slprj": true,
+    "**/*.asv": true,
+    "**/*.slxc": true,
+    "**/.pio": true,
+    "**/build": true,
+    "**/__pycache__": true,
+    "**/*-bak": true,
+    "**/*.kicad_prl": true,
+    "**/fp-info-cache": true,
+    "**/*.FCStd1": true,
+    "**/*.FCBak": true,
+    "**/Thumbs.db": true,
+    "**/Desktop.ini": true
+  },
+
+  "// keep search broad": "Do NOT push files.exclude into search; leave results full.",
+  "search.useIgnoreFiles": true,
+  "search.exclude": {
+    "**/99_Installers": true,
+    "**/05_Results/**/*.png": false
+  },
+
+  "terminal.integrated.defaultProfile.windows": "PowerShell"
+}

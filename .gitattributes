@@ -1,0 +1,28 @@
+# Normalize line endings; mark engineering binaries so Git never tries to merge them.
+* text=auto
+
+# Scripts that MUST stay ASCII / consistent EOL
+*.ps1   text eol=crlf
+*.bat   text eol=crlf
+*.m     text eol=lf
+*.md    text eol=lf
+*.json  text eol=lf
+
+# Binary engineering assets (no diff/merge)
+*.slx          binary
+*.mat          binary
+*.mlx          binary
+*.FCStd        binary
+*.FCStd1       binary
+*.step         binary
+*.stp          binary
+*.stl          binary
+*.SLDPRT       binary
+*.SLDASM       binary
+*.kicad_pcb    text
+*.kicad_sch    text
+*.png          binary
+*.jpg          binary
+*.pdf          binary
+*.exe          binary
+*.msi          binary

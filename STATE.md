@@ -1,0 +1,32 @@
+# STATE.md - Projects Workspace Live Ledger
+
+**Root:** `...\Documents\Projects`  ·  **Last updated:** 2026-06-25
+
+---
+
+## Phase 1 - Multi-Agent DevOps Infrastructure  -  [100% COMPLETE]
+
+- [x] `Projects` established as the master root.
+- [x] `_hub/` control center: cockpit, scaffolder, sorter, Git mirror, task installers.
+- [x] `file_routing.json` single-source routing table.
+- [x] Root memory hierarchy: `CLAUDE.md`, `STATE.md`, `WORKSPACE_BRIDGE.md`.
+- [x] `_templates/` pack for one-command project scaffolding.
+- [x] Git + OneDrive sync-proofing (`.gitignore`, `.gitattributes`).
+- [x] MATLAB userpath path-linked to `Projects` (non-destructive; thesis projects untouched).
+- [x] "Agents on open" wiring: PowerShell profile greeting + VS Code folder-open task.
+
+## Phase 2 - Mathematical Simulation Model Integration  -  [PENDING]
+
+- [ ] `Smart_Pump_Anti_Cavitation` cavitation-detection model (MATLAB/Simulink).
+- [ ] ESP32 + MPU6050 + MLX90614 firmware (I2C SDA=GPIO21 / SCL=GPIO22).
+- [ ] KiCad sensor-board schematic + PCB.
+- [ ] FreeCAD pump-housing / sensor-mount geometry.
+- [ ] Hardware <-> simulation co-validation via `WORKSPACE_BRIDGE.md`.
+
+---
+
+### Pending USER actions (cannot be done from the agent sandbox)
+- [ ] `git remote add origin <url>` for the Projects repo, then `git push -u origin main`.
+- [ ] Run `_hub\install_hub_tasks.ps1` from an interactive PowerShell (scheduled-task
+      registration is denied to the sandbox: HRESULT 0x80070005).
+- [ ] (If desired) re-share the MATLAB MCP session: in MATLAB run `shareMATLABSession`.

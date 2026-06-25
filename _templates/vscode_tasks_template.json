@@ -1,0 +1,19 @@
+{
+  "// project": "{{PROJECT_NAME}} - opens the Projects Hub greeting in a terminal on folder open.",
+  "// note": "VS Code asks once to 'Allow Automatic Tasks'. Approve it to auto-greet.",
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Projects Hub greeting",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile", "-ExecutionPolicy", "Bypass", "-NoExit",
+        "-Command", ". '${workspaceFolder}/../_hub/hub_greeting.ps1'"
+      ],
+      "presentation": { "reveal": "always", "panel": "shared", "focus": false },
+      "runOptions": { "runOn": "folderOpen" },
+      "problemMatcher": []
+    }
+  ]
+}
