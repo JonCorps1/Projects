@@ -30,3 +30,7 @@
 - [ ] Run `_hub\install_hub_tasks.ps1` from an interactive PowerShell (scheduled-task
       registration is denied to the sandbox: HRESULT 0x80070005).
 - [ ] (If desired) re-share the MATLAB MCP session: in MATLAB run `shareMATLABSession`.
+- [ ] Right-click the `Projects` folder -> "Always keep on this device" to stop OneDrive
+      Files On-Demand from dehydrating cloud-only files (which makes Git report phantom
+      deletions). If git ever shows ` D ` for a file you did not delete, restore it with
+      `git checkout -- ":(literal)<path>"` -- it is safe in the last commit.
