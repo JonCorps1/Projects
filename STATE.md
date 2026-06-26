@@ -12,8 +12,10 @@
 >   CAD + binaries excluded, core dev files (.m .slx .c .cpp .kicad_sch) stay watched.
 > - `sort_projects.ps1` routing aligns with `file_routing.json` and on-disk tracks (dry-run-safe).
 > - MATLAB MCP session bridge: DETECTED (R2026a Update 2).
-> - Note: no `.vscode/settings.json` exists; exclusions are intentionally held in the
->   `.code-workspace` (Phase 1 item). Open the workspace file (not the bare folder) to inherit them.
+> - RESOLVED 2026-06-26: `.vscode/settings.json` now created at root, mirroring the
+>   `.code-workspace` watcher/search exclusions so File Watcher exhaustion cannot happen
+>   in folder-open mode (CAD/binaries excluded; .m .slx .c .cpp .kicad_sch stay watched).
+>   It deliberately omits the project-folder hides (those only declutter the multi-root group).
 
 ---
 
@@ -31,6 +33,8 @@
 - [x] Sorter v2: `globalTracks` routing to the shared container + `-Quiet` silent telemetry + hidden error log.
 - [x] `sync_workstation.ps1` two-way cross-device sync (pull-rebase + commit + push; supersedes `git_projects_mirror.ps1`) + push-only `post-commit` hook for instant propagation.
 - [x] `Master_Brain.code-workspace` multi-root cockpit: named sidebar groups + CAD/binary watcher exclusions (core dev files stay watched).
+- [x] `.vscode/settings.json` folder-mode mirror of the workspace watcher/search exclusions (2026-06-26).
+- [x] `_hub/vscode_hub.ps1` + `open_vscode_hub.bat`: VS Code project chooser (analogous to MATLAB eng_hub) - open ONE project at a time instead of force-loading every folder via the .code-workspace (2026-06-26).
 
 ## Phase 2 - Mathematical Simulation Model Integration  -  [PENDING]
 
@@ -43,11 +47,22 @@
 ---
 
 ### Pending USER actions (cannot be done from the agent sandbox)
-- [ ] Link the GitHub remote for THIS Projects repo (separate from the MATLAB `matworks`
-      mirror), then first push:
-        `git remote add origin https://github.com/<you>/<projects-repo>.git`
-        `git push -u origin main`
-      After that, `sync_workstation.ps1` + the post-commit hook handle PC<->Laptop sync.
+- [~] GitHub remote linkage (PARTIAL - 2026-06-26):
+      - DONE by agent: `origin` added -> https://github.com/JonCorps1/Projects.git ;
+        branch `main` confirmed ; local commit `6f53447` (Phase 1 infra) ready to push.
+      - BLOCKED: `git push -u origin main` returns HTTP 403 -
+        "Permission to JonCorps1/Projects.git denied to JonCorps". The cached Git
+        Credential Manager token authenticates as the WRONG account (`JonCorps`),
+        which has no write access to `JonCorps1/Projects`. This is an authorization
+        failure, so retrying alone will not help - the stale credential must be cleared.
+      - USER FIX (interactive; sandbox cannot enter credentials):
+          1. Clear the github.com credential (Windows Credential Manager -> remove
+             `git:https://github.com`, OR `git credential-manager github logout`).
+          2. Confirm `JonCorps1` has write access to the repo (owner/collaborator).
+          3. Re-run `git push -u origin main` -> sign in as `JonCorps1` when GCM prompts.
+      - After the push succeeds, `@{u}` tracking is set and `sync_workstation.ps1`
+        + the post-commit hook handle PC<->Laptop sync. (Until then, the on-open
+        sync task's push step no-ops gracefully - it never breaks the repo.)
 - [ ] Run `_hub\install_hub_tasks.ps1` from an interactive PowerShell to register
       `Projects_Workstation_Sync` (scheduled-task registration is denied to the
       sandbox: HRESULT 0x80070005).
