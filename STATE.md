@@ -4,6 +4,19 @@
 
 ---
 
+> **Session restore verified - 2026-06-26 (Claude Code; MATLAB R2026a bridge live).**
+> Workspace discovery + automation integrity pass complete. All configs intact and
+> parsing cleanly; no repairs required.
+> - Root layout, `_hub/`, `Shared_Libraries_&_Tools/`, `Smart_Pump_Anti_Cavitation/` all present.
+> - Watcher/search/exclude config lives in `Master_Brain.code-workspace` (valid JSON):
+>   CAD + binaries excluded, core dev files (.m .slx .c .cpp .kicad_sch) stay watched.
+> - `sort_projects.ps1` routing aligns with `file_routing.json` and on-disk tracks (dry-run-safe).
+> - MATLAB MCP session bridge: DETECTED (R2026a Update 2).
+> - Note: no `.vscode/settings.json` exists; exclusions are intentionally held in the
+>   `.code-workspace` (Phase 1 item). Open the workspace file (not the bare folder) to inherit them.
+
+---
+
 ## Phase 1 - Multi-Agent DevOps Infrastructure  -  [100% COMPLETE]
 
 - [x] `Projects` established as the master root.

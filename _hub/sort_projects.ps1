@@ -1,20 +1,21 @@
 <#
     sort_projects.ps1  --  Safe, logged file sorter for the Projects master root.
     ---------------------------------------------------------------------------
-    * Classifies LOOSE files (top-level of -Source only, unless -Recurse) by:
-        1) global tool keyword/extension  -> Shared_Libraries_&_Tools\<Tool>  (overrides project)
+    Resolution order per loose file (matches file_routing.json 'notes'):
+        1) global tool keyword (prefix) / global extension (suffix)
+                                          -> Shared_Libraries_&_Tools\<Tool>  (overrides project)
         2) installer extension            -> <root>\99_Installers             (global, gitignored)
-        3) filename keyword               -> project track  (or _Library)
+        3) filename keyword (substring)   -> project track  (or _Library)
         4) file extension                 -> project track  (or _Library)
       Routing rules live ONLY in file_routing.json.
     * DRY-RUN by default. Use -Apply to actually move files.
     * NEVER overwrites: on a name collision it appends " (n)".
-    * NEVER deletes. Moves stay inside the Projects tree; every action is logged
-      to logs\sort.log, so any move is auditable and reversible.
-    * -Quiet  : silent telemetry. Suppresses console output (for background /
-      compile-loop use). All actions still go to sort.log; errors also go to the
-      HIDDEN error log logs\.sorter_errors.log. The hourly scheduled task runs
-      this with -Apply -Quiet.
+    * NEVER deletes. Moves stay inside the Projects tree (same volume) and use
+      [System.IO.File]::Move for exact literal semantics (no wildcard/backtick
+      mangling of names containing [ ] etc). Every action is logged to logs\sort.log.
+    * -Quiet  : silent telemetry. Suppresses console output (background / compile
+      loops). Actions still go to sort.log; errors also to the HIDDEN error log
+      logs\.sorter_errors.log. The hourly scheduled task runs -Apply -Quiet.
 
     ASCII-only by design (PowerShell 5.1 misreads non-ASCII bytes -> parse errors).
 
@@ -53,7 +54,6 @@ function Write-Log { param([string]$m)
 function Write-Err { param([string]$m)
     $stamp = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss')
     "$stamp  $m" | Out-File -FilePath $ErrFile -Append -Encoding ascii
-    # Keep the error log hidden so it does not clutter the workspace explorer.
     try { (Get-Item -LiteralPath $ErrFile -Force).Attributes = 'Hidden' } catch { }
 }
 
@@ -72,30 +72,24 @@ if (-not (Test-Path -LiteralPath $Source)) { Say "[ERROR] source not found: $Sou
 
 $protected = @('CLAUDE.md','STATE.md','WORKSPACE_BRIDGE.md','README.md','PROMPTS.md','.gitignore','.gitattributes','Master_Brain.code-workspace','Projects.code-workspace')
 
-# When -Recurse is used, never re-process infrastructure or already-filed files.
-$excludeSegments = @('\_hub\','\_templates\','\_library\','\shared_libraries_&_tools\','\99_installers\','\chats\','\.git\','\.vscode\','\.claude\')
-$trackLeaves = @('01_Firmware','02_Simulation','Schematics_PCB','Mechanical_CAD','04_Data','05_Results','06_Docs','99_Installers','LTspice','SOLIDWORKS','Arduino','PlatformIO')
+# When -Recurse is used, never re-process infrastructure, build output, or files
+# already filed anywhere inside a track (checked against EVERY ancestor segment).
+$excludeSegments = @('\_hub\','\_templates\','\_library\','\shared_libraries_&_tools\','\99_installers\','\chats\','\.git\','\.vscode\','\.claude\','\build\','\.pio\','\.pioenvs\','\obj\','\codegen\','\slprj\','\sccprj\')
+$trackLeaves = @('01_Firmware','02_Simulation','03_Hardware','Schematics_PCB','Mechanical_CAD','04_Data','05_Results','06_Docs','99_Installers','LTspice','SOLIDWORKS','Arduino','PlatformIO')
 
-# --- Build lookup maps from file_routing.json -------------------------------
+# --- Build extension lookup maps (order-independent: one ext -> one track) ----
 $extMap = @{}
 foreach ($t in $cfg.tracks.PSObject.Properties) {
     foreach ($ext in $t.Value) { $extMap[$ext.ToLower()] = $t.Name }
 }
-$kwMap = @{}
-if ($cfg.filenameKeywords) {
-    foreach ($k in $cfg.filenameKeywords.PSObject.Properties) { $kwMap[$k.Name.ToLower()] = $k.Value }
-}
-# Global tool routing -> Shared_Libraries_&_Tools\<Tool>
 $gExtMap = @{}
 if ($cfg.globalTracks) {
     foreach ($g in $cfg.globalTracks.PSObject.Properties) {
         foreach ($ext in $g.Value) { $gExtMap[$ext.ToLower()] = $g.Name }
     }
 }
-$gKwMap = @{}
-if ($cfg.globalKeywords) {
-    foreach ($k in $cfg.globalKeywords.PSObject.Properties) { $gKwMap[$k.Name.ToLower()] = $k.Value }
-}
+# Keyword routing is matched by iterating the JSON-DECLARED order (PSObject.Properties),
+# so a file matching >1 keyword resolves deterministically (first declared wins).
 
 $gci = @{ LiteralPath = $Source; File = $true }
 if ($Recurse) { $gci['Recurse'] = $true }
@@ -116,13 +110,15 @@ foreach ($f in $files) {
         if ($protected -contains $name) { continue }
         if ($name.StartsWith('.') -or $name.StartsWith('_')) { continue }
 
-        # -Recurse guard: skip infra dirs and files already filed inside a track.
+        # -Recurse guard: skip infra/build dirs and anything already filed inside a track.
         if ($Recurse) {
             $full = $f.FullName.ToLower()
             $skip = $false
             foreach ($seg in $excludeSegments) { if ($full.Contains($seg)) { $skip = $true; break } }
+            if (-not $skip) {
+                foreach ($leaf in $trackLeaves) { if ($full.Contains('\' + $leaf.ToLower() + '\')) { $skip = $true; break } }
+            }
             if ($skip) { continue }
-            if ($trackLeaves -contains (Split-Path -Leaf (Split-Path -Parent $f.FullName))) { continue }
         }
 
         $lname = $name.ToLower()
@@ -131,17 +127,33 @@ foreach ($f in $files) {
         $thisBase = $destBase
 
         # 1) GLOBAL tool routing (overrides project) -> Shared_Libraries_&_Tools\<Tool>
-        foreach ($kw in $gKwMap.Keys) { if ($lname -like "*$kw*") { $track = $gKwMap[$kw]; break } }
-        if (-not $track -and $ext -and $gExtMap.ContainsKey($ext)) { $track = $gExtMap[$ext] }
+        #    keyword: prefix match (anchored, so my_platformio.cpp is NOT grabbed);
+        #    extension: suffix match (so multi-dot .op.raw works, not just $f.Extension).
+        if ($cfg.globalKeywords) {
+            foreach ($k in $cfg.globalKeywords.PSObject.Properties) {
+                if ($lname -like ($k.Name.ToLower() + '*')) { $track = $k.Value; break }
+            }
+        }
+        if (-not $track) {
+            foreach ($gext in $gExtMap.Keys) { if ($lname.EndsWith($gext)) { $track = $gExtMap[$gext]; break } }
+        }
         if ($track) {
             $thisBase = Join-Path $Root $SharedDir
         } else {
-            # 2) project filename keyword
-            foreach ($kw in $kwMap.Keys) { if ($lname -like "*$kw*") { $track = $kwMap[$kw]; break } }
-            # 3) project extension
-            if (-not $track -and $ext -and $extMap.ContainsKey($ext)) { $track = $extMap[$ext] }
-            # installers are global, never inside a project
-            if ($track -eq '99_Installers') { $thisBase = $Root }
+            # 2) installers FIRST (global gitignored bucket) - before filename keywords,
+            #    so report.zip -> 99_Installers, never into a git-tracked Docs folder.
+            if ($ext -and $extMap[$ext] -eq '99_Installers') { $track = '99_Installers'; $thisBase = $Root }
+            # 3) project filename keyword (substring, JSON-declared order)
+            if (-not $track -and $cfg.filenameKeywords) {
+                foreach ($k in $cfg.filenameKeywords.PSObject.Properties) {
+                    if ($lname -like ('*' + $k.Name.ToLower() + '*')) { $track = $k.Value; break }
+                }
+            }
+            # 4) project extension
+            if (-not $track -and $ext -and $extMap.ContainsKey($ext)) {
+                $track = $extMap[$ext]
+                if ($track -eq '99_Installers') { $thisBase = $Root }
+            }
         }
 
         if (-not $track) {
@@ -165,8 +177,8 @@ foreach ($f in $files) {
         $shortTarget = $target.Replace($Root, '.')
         if ($Apply) {
             if (-not (Test-Path -LiteralPath $targetDir)) { New-Item -ItemType Directory -Path $targetDir -Force | Out-Null }
-            # Escape wildcard metachars ([ ]) in the destination so Move-Item matches the literal collision check.
-            Move-Item -LiteralPath $f.FullName -Destination ([System.Management.Automation.WildcardPattern]::Escape($target))
+            # Literal, same-volume move: exact name preservation, no wildcard/backtick mangling.
+            [System.IO.File]::Move($f.FullName, $target)
             Say ("  [move] {0}  ->  {1}" -f $name, $shortTarget)
             Write-Log ("MOVE: {0}  ->  {1}" -f $f.FullName, $target)
         } else {

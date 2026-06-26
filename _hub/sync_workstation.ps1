@@ -4,17 +4,21 @@
     Two-way sync so the PC and the Laptop always converge on the same state:
 
       1. git add -A  ->  commit ONLY if something changed
-                         (msg: "Automated Workstation Sync: <timestamp> (<host>)")
+                         (msg: "Automated Workstation Sync: <timestamp> (<host>)").
+                         If the commit FAILS (e.g. user.name/email unset, hook
+                         rejects) the run STOPS - nothing is half-synced.
       2. fetch origin  ->  pull --rebase --autostash  (replay local work on top of
-                           whatever the OTHER device pushed). On conflict it ABORTS
-                           the rebase, keeps your local commits safe, and skips the
-                           push so you can resolve by hand -- never a broken repo.
+                           whatever the OTHER device pushed). On a real rebase
+                           CONFLICT it aborts the rebase and skips the push; on a
+                           network/auth failure it reports that accurately and
+                           leaves the tree untouched. Never a broken repo.
       3. push  (uses -u on the very first push).
 
-    Safe by design: never force-pushes, never rewrites pushed history, never blocks.
-    No origin yet?  Local commit is kept, push is skipped cleanly.
+    Detached HEAD -> the run is SKIPPED (never commits onto a dangling HEAD that
+    could strand work). Safe by design: never force-pushes, never rewrites pushed
+    history, never blocks.  No origin yet? Local commit is kept, push skipped.
     -Quiet : silent telemetry (no console output; still logs). Scheduled task uses it.
-    All output is appended to logs\sync.log; failures also to logs\.sync_errors.log.
+    Logs -> logs\sync.log ; failures also -> logs\.sync_errors.log.
 
     Run manually:  powershell -ExecutionPolicy Bypass -File _hub\sync_workstation.ps1
     First-time remote link:  git remote add origin <url>   (see README / final report)
@@ -47,9 +51,18 @@ if (-not (Test-Path -LiteralPath (Join-Path $RepoRoot '.git'))) {
     Write-Err "Not a git repo at $RepoRoot"; exit 1
 }
 
-$branch = (git rev-parse --abbrev-ref HEAD 2>$null)
-if (-not $branch -or $branch -eq 'HEAD') { $branch = 'main' }
 $host_ = $env:COMPUTERNAME
+
+# Resolve the current branch. symbolic-ref returns the branch on a normal branch
+# AND on an unborn branch (fresh repo, no commits yet); it returns empty + nonzero
+# ONLY on a detached HEAD -> which we refuse to sync, to avoid stranding commits.
+$branch = (git symbolic-ref --short -q HEAD)
+if (-not $branch) {
+    Say "[ERROR] Detached HEAD - not on a branch. Skipping sync to avoid stranding commits."
+    Say "        Check out a branch first:  git checkout main"
+    Write-Err "Detached HEAD on $host_ - sync skipped (no commit/push)."
+    exit 1
+}
 
 Write-Log "=== Sync start  branch=$branch host=$host_ ==="
 
@@ -59,8 +72,13 @@ git diff --cached --quiet
 if ($LASTEXITCODE -ne 0) {
     $msg = "Automated Workstation Sync: " + (Get-Date).ToString('yyyy-MM-dd HH:mm:ss') + " ($host_)"
     git commit -m $msg 2>&1 | Out-Null
-    if ($LASTEXITCODE -eq 0) { Say "[OK] Committed: $msg"; Write-Log "Committed: $msg" }
-    else { Say "[!] commit failed"; Write-Err "commit failed on $host_" }
+    if ($LASTEXITCODE -eq 0) {
+        Say "[OK] Committed: $msg"; Write-Log "Committed: $msg"
+    } else {
+        Say "[!] commit failed (check git user.name/email or a rejecting hook). Skipping remote sync."
+        Write-Err "commit failed on $host_ - sync aborted, tree left as-is."
+        exit 1
+    }
 } else {
     Say "[OK] No local changes to commit."; Write-Log "No local changes."
 }
@@ -81,11 +99,21 @@ if ($remoteHasBranch) {
     Say "[..] Rebasing local work onto origin/$branch ..."
     git pull --rebase --autostash origin $branch 2>&1 | Out-Null
     if ($LASTEXITCODE -ne 0) {
-        git rebase --abort 2>&1 | Out-Null
-        Say "[!] Rebase conflict - aborted. Local commits are safe; push skipped."
-        Say "    Resolve manually:  git pull --rebase origin $branch"
-        Write-Err "Rebase conflict on $host_ for branch $branch - aborted, push skipped."
-        Write-Log "Rebase conflict - aborted, push skipped."
+        # Only a real rebase-in-progress is a conflict; otherwise it was network/auth.
+        $rm = (git rev-parse --git-path rebase-merge 2>$null)
+        $ra = (git rev-parse --git-path rebase-apply 2>$null)
+        $inRebase = ($rm -and (Test-Path -LiteralPath $rm)) -or ($ra -and (Test-Path -LiteralPath $ra))
+        if ($inRebase) {
+            git rebase --abort 2>&1 | Out-Null
+            Say "[!] Rebase conflict - aborted. Local commits are safe; push skipped."
+            Say "    Resolve manually:  git pull --rebase origin $branch"
+            Write-Err "Rebase conflict on $host_ for $branch - aborted, push skipped."
+            Write-Log "Rebase conflict - aborted, push skipped."
+        } else {
+            Say "[!] Pull failed (network/auth). Working tree unchanged; push skipped."
+            Write-Err "Pull failed (non-conflict) on $host_ for $branch - tree unchanged."
+            Write-Log "Pull failed (network/auth) - push skipped."
+        }
         exit 2
     }
     Write-Log "Rebase OK (incorporated remote changes)."

@@ -3,6 +3,7 @@
     { "name": "Smart Pump - Active Project", "path": "Smart_Pump_Anti_Cavitation" },
     { "name": "Shared Libraries and Tools",  "path": "Shared_Libraries_&_Tools" },
     { "name": "Hub and Automation",          "path": "_hub" },
+    { "name": "Agent Bridge (live)",         "path": "_agent_bridge" },
     { "name": "Snippet Library",             "path": "_Library" },
     { "name": "Templates",                   "path": "_templates" },
     { "name": "Workspace Root",              "path": "." }
@@ -13,11 +14,29 @@
     "editor.formatOnSave": true,
     "terminal.integrated.defaultProfile.windows": "PowerShell",
 
+    "//cockpit": "Minimal 'just prompt' cockpit: strip startup noise + chrome, keep focus on the editor and the agent terminals. All reversible.",
+    "workbench.startupEditor": "none",
+    "workbench.tips.enabled": false,
+    "workbench.editor.enablePreview": true,
+    "workbench.editor.limit.enabled": true,
+    "workbench.editor.limit.value": 8,
+    "explorer.compactFolders": false,
+    "explorer.confirmDragAndDrop": false,
+    "explorer.confirmDelete": true,
+    "editor.minimap.enabled": false,
+    "editor.stickyScroll.enabled": true,
+    "editor.renderWhitespace": "none",
+    "editor.lineNumbers": "on",
+    "breadcrumbs.enabled": true,
+    "terminal.integrated.tabs.enabled": true,
+    "terminal.integrated.cursorBlinking": true,
+
     "//exclude": "Declutter the 'Workspace Root' group: areas above already have their own sidebar group. Also hide caches.",
     "files.exclude": {
       "Smart_Pump_Anti_Cavitation": true,
       "Shared_Libraries_&_Tools": true,
       "_hub": true,
+      "_agent_bridge": true,
       "_Library": true,
       "_templates": true,
       "99_Installers": true,
@@ -29,7 +48,7 @@
       "**/_hub/logs": true
     },
 
-    "//watcher": "Drop heavy 3D CAD + binary build objects from the FS watcher so they never tax performance. Core dev files (.m .slx .c .cpp .kicad_sch) are intentionally NOT excluded -> stay live for the multi-agent AI environment.",
+    "//watcher": "Drop heavy 3D CAD + binary build objects from the FS watcher so they never tax performance. Extension globs are case-folded via {a,A} braces because VS Code glob matching is CASE-SENSITIVE and SOLIDWORKS writes UPPERCASE extensions. Core dev files (.m .slx .c .cpp .kicad_sch) are intentionally NOT excluded -> stay live for the multi-agent AI environment.",
     "files.watcherExclude": {
       "**/.git/**": true,
       "**/slprj/**": true,
@@ -38,38 +57,26 @@
       "**/build/**": true,
       "**/__pycache__/**": true,
       "**/_hub/logs/**": true,
+      "**/_agent_bridge/logs/**": true,
       "**/99_Installers/**": true,
-      "**/*.sldprt": true,
-      "**/*.sldasm": true,
-      "**/*.slddrw": true,
-      "**/*.step": true,
-      "**/*.stp": true,
-      "**/*.stl": true,
-      "**/*.iges": true,
-      "**/*.igs": true,
-      "**/*.3mf": true,
-      "**/*.obj": true,
-      "**/*.raw": true,
-      "**/*.fft": true,
-      "**/*.exe": true,
-      "**/*.msi": true,
-      "**/*.zip": true
+      "**/SOLIDWORKS/**": true,
+      "**/*.{sldprt,SLDPRT,sldasm,SLDASM,slddrw,SLDDRW,sldlfp,SLDLFP}": true,
+      "**/*.{step,STEP,stp,STP,stl,STL,iges,IGES,igs,IGS,3mf,3MF,obj,OBJ}": true,
+      "**/*.{raw,RAW,fft,FFT,exe,EXE,msi,MSI,zip,ZIP}": true
     },
 
-    "//search": "Keep search fast: skip binaries, caches, installers.",
+    "//search": "Keep search fast: skip binaries, caches, installers (case-folded for the same reason).",
     "search.exclude": {
       "**/slprj": true,
       "**/.pio": true,
       "**/build": true,
       "**/__pycache__": true,
       "**/_hub/logs": true,
+      "**/_agent_bridge/logs": true,
       "**/99_Installers": true,
-      "**/*.sldprt": true,
-      "**/*.step": true,
-      "**/*.stl": true,
-      "**/*.mat": true,
-      "**/*.exe": true,
-      "**/*.zip": true
+      "**/*.{sldprt,SLDPRT,sldasm,SLDASM,slddrw,SLDDRW}": true,
+      "**/*.{step,STEP,stp,STP,stl,STL}": true,
+      "**/*.{mat,MAT,exe,EXE,zip,ZIP}": true
     },
 
     "files.associations": {

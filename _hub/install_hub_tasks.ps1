@@ -32,7 +32,7 @@ if (Get-ScheduledTask -TaskName 'Projects_GitHub_Mirror' -ErrorAction SilentlyCo
 
 function Register-Hub {
     param([string]$TaskName, [string]$ScriptPath, [string]$ExtraArgs, [string]$Desc)
-    if (-not (Test-Path $ScriptPath)) { throw "Missing script: $ScriptPath" }
+    if (-not (Test-Path -LiteralPath $ScriptPath)) { throw "Missing script: $ScriptPath" }
     $arg = "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$ScriptPath`" $ExtraArgs"
     $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument $arg
     $trigLogon = New-ScheduledTaskTrigger -AtLogOn

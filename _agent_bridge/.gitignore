@@ -1,0 +1,4 @@
+# Bridge runtime noise -- keep the bus + sandbox tracked, drop the churn.
+logs/
+__pycache__/
+*.pyc

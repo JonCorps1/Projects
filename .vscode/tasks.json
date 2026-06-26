@@ -1,0 +1,61 @@
+{
+  "// project": "Projects master root. Two task families: (1) folder-open workstation sync, (2) the Multi-Agent Bridge (Ctrl+Shift+B).",
+  "// note": "VS Code asks once to 'Allow Automatic Tasks'. Approve it so the on-open sync runs.",
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Auto: Workstation Sync (on open)",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile", "-ExecutionPolicy", "Bypass",
+        "-File", "${workspaceFolder}/_hub/sync_workstation.ps1", "-Quiet"
+      ],
+      "presentation": { "reveal": "silent", "panel": "dedicated", "close": true },
+      "runOptions": { "runOn": "folderOpen" },
+      "problemMatcher": []
+    },
+
+    {
+      "//": "Ctrl+Shift+B target. Launches the watchdog + the live log as two split terminals.",
+      "label": "Start Multi-Agent Bridge",
+      "dependsOn": [
+        "Bridge: Watchdog (Gemini -> Claude)",
+        "Bridge: Live Execution Log"
+      ],
+      "dependsOrder": "parallel",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    },
+
+    {
+      "//": "Terminal 1 -- the Python watchdog. -u = unbuffered so the banner streams live.",
+      "label": "Bridge: Watchdog (Gemini -> Claude)",
+      "type": "process",
+      "command": "python",
+      "args": [ "-u", "${workspaceFolder}/_agent_bridge/orchestrator.py" ],
+      "options": { "cwd": "${workspaceFolder}/_agent_bridge" },
+      "presentation": {
+        "group": "agentBridge", "panel": "dedicated",
+        "reveal": "always", "focus": true, "clear": true
+      },
+      "problemMatcher": []
+    },
+
+    {
+      "//": "Terminal 2 -- live tail of the bridge log (Claude's execution stream). Creates the file if missing.",
+      "label": "Bridge: Live Execution Log",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command",
+        "$f = '${workspaceFolder}/_agent_bridge/logs/bridge.log'; if (-not (Test-Path -LiteralPath $f)) { New-Item -ItemType File -Force -Path $f | Out-Null }; Write-Host 'Live bridge log -- Claude execution stream:' -ForegroundColor Cyan; Get-Content -LiteralPath $f -Wait -Tail 40"
+      ],
+      "presentation": {
+        "group": "agentBridge", "panel": "dedicated",
+        "reveal": "always", "focus": false, "clear": true
+      },
+      "problemMatcher": []
+    }
+  ]
+}
