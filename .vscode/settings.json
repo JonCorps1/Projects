@@ -1,0 +1,49 @@
+{
+  "//purpose": "Folder-open mode mirror of Master_Brain.code-workspace. When 'Projects' is opened as a bare folder (not the .code-workspace), workspace-scoped settings do NOT apply - only this file does. This mirrors the watcher/search exclusions so File Watcher exhaustion cannot happen in folder mode. Watcher/search blocks are kept identical to the .code-workspace; files.exclude here intentionally OMITS the project-folder hides (those only declutter the multi-root root group and would hide real work in folder mode).",
+
+  "//watcher": "Heavy 3D CAD + binary build objects dropped from the FS watcher. Extension globs are case-folded via {a,A} braces because VS Code glob matching is CASE-SENSITIVE and SOLIDWORKS writes UPPERCASE extensions. Core dev files (.m .slx .c .cpp .kicad_sch) are intentionally NOT excluded -> stay live for the multi-agent AI environment.",
+  "files.watcherExclude": {
+    "**/.git/**": true,
+    "**/slprj/**": true,
+    "**/sccprj/**": true,
+    "**/.pio/**": true,
+    "**/build/**": true,
+    "**/__pycache__/**": true,
+    "**/_hub/logs/**": true,
+    "**/_agent_bridge/logs/**": true,
+    "**/99_Installers/**": true,
+    "**/SOLIDWORKS/**": true,
+    "**/*.{sldprt,SLDPRT,sldasm,SLDASM,slddrw,SLDDRW,sldlfp,SLDLFP}": true,
+    "**/*.{step,STEP,stp,STP,stl,STL,iges,IGES,igs,IGS,3mf,3MF,obj,OBJ}": true,
+    "**/*.{raw,RAW,fft,FFT,exe,EXE,msi,MSI,zip,ZIP}": true
+  },
+
+  "//search": "Keep search fast: skip binaries, caches, installers (case-folded for the same reason).",
+  "search.exclude": {
+    "**/slprj": true,
+    "**/.pio": true,
+    "**/build": true,
+    "**/__pycache__": true,
+    "**/_hub/logs": true,
+    "**/_agent_bridge/logs": true,
+    "**/99_Installers": true,
+    "**/*.{sldprt,SLDPRT,sldasm,SLDASM,slddrw,SLDDRW}": true,
+    "**/*.{step,STEP,stp,STP,stl,STL}": true,
+    "**/*.{mat,MAT,exe,EXE,zip,ZIP}": true
+  },
+
+  "//exclude": "Folder-mode declutter: caches + installers only. Project folders are deliberately kept VISIBLE here (unlike the .code-workspace, which hides them to declutter its named sidebar groups).",
+  "files.exclude": {
+    "**/slprj": true,
+    "**/sccprj": true,
+    "**/*.asv": true,
+    "**/.pio": true,
+    "**/__pycache__": true,
+    "**/_hub/logs": true
+  },
+
+  "files.associations": {
+    "*.kicad_sch": "scheme",
+    "*.kicad_pcb": "scheme"
+  }
+}
