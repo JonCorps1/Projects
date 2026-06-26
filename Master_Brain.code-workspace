@@ -89,7 +89,8 @@
     "tasks": [
       {
         "label": "Projects Hub",
-        "type": "shell",
+        "//type": "process (not shell): dot-sources hub_greeting.ps1 via -Command; the spaced named-folder path is passed as one literal argv element so PowerShell parsing cannot split it.",
+        "type": "process",
         "command": "powershell",
         "args": [
           "-NoProfile", "-ExecutionPolicy", "Bypass", "-NoExit",

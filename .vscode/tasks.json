@@ -5,7 +5,8 @@
   "tasks": [
     {
       "label": "Auto: Workstation Sync (on open)",
-      "type": "shell",
+      "//type": "process (not shell): VS Code passes each arg as a literal argv element, so the spaced OneDrive ${workspaceFolder} path cannot be split by PowerShell's space-delimiter parsing.",
+      "type": "process",
       "command": "powershell",
       "args": [
         "-NoProfile", "-ExecutionPolicy", "Bypass",
@@ -45,7 +46,8 @@
     {
       "//": "Terminal 2 -- live tail of the bridge log (Claude's execution stream). Creates the file if missing.",
       "label": "Bridge: Live Execution Log",
-      "type": "shell",
+      "//type": "process (not shell): the spaced ${workspaceFolder} path is embedded in the -Command string and passed as a single literal argv element; PowerShell then parses the single-quoted path safely.",
+      "type": "process",
       "command": "powershell",
       "args": [
         "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command",
