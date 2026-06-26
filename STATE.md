@@ -1,6 +1,6 @@
 # STATE.md - Projects Workspace Live Ledger
 
-**Root:** `...\Documents\Projects`  ·  **Last updated:** 2026-06-26
+**Root:** `...\Documents\Projects`  ·  **Last updated:** 2026-06-27
 
 ---
 
@@ -57,22 +57,36 @@
 ---
 
 ### Pending USER actions (cannot be done from the agent sandbox)
-- [~] GitHub remote linkage (PARTIAL - 2026-06-26):
-      - DONE by agent: `origin` added -> https://github.com/JonCorps1/Projects.git ;
-        branch `main` confirmed ; local commit `6f53447` (Phase 1 infra) ready to push.
-      - BLOCKED: `git push -u origin main` returns HTTP 403 -
-        "Permission to JonCorps1/Projects.git denied to JonCorps". The cached Git
-        Credential Manager token authenticates as the WRONG account (`JonCorps`),
-        which has no write access to `JonCorps1/Projects`. This is an authorization
-        failure, so retrying alone will not help - the stale credential must be cleared.
-      - USER FIX (interactive; sandbox cannot enter credentials):
-          1. Clear the github.com credential (Windows Credential Manager -> remove
-             `git:https://github.com`, OR `git credential-manager github logout`).
-          2. Confirm `JonCorps1` has write access to the repo (owner/collaborator).
-          3. Re-run `git push -u origin main` -> sign in as `JonCorps1` when GCM prompts.
-      - After the push succeeds, `@{u}` tracking is set and `sync_workstation.ps1`
-        + the post-commit hook handle PC<->Laptop sync. (Until then, the on-open
-        sync task's push step no-ops gracefully - it never breaks the repo.)
+- [x] GitHub remote linkage (RESOLVED - 2026-06-27):
+      - `origin` -> https://github.com/JonCorps1/Projects.git ; branch `main` PUSHED and
+        VERIFIED: local HEAD == origin/main == `409b0cc` ; upstream tracking set
+        (`@{u}` = origin/main ; status `## main...origin/main`).
+      - TRUE ROOT CAUSE (supersedes the earlier "wrong account JonCorps" note, which was a
+        misdiagnosis - GCM actually had NO github.com credential stored at all):
+          1. VS Code hijacked the credential handshake through the injected `GIT_ASKPASS`
+             env var (-> ...\AppData\Roaming\Code\User\globalStorage\vscode.git\askpass\
+             ...\askpass.sh), routing every auth request into VS Code's GitHub OAuth
+             provider -> the off-screen browser/dialog that "deadlocked". Proven: with
+             GIT_ASKPASS cleared, push fast-failed in <1s instead of hanging.
+             `GIT_TERMINAL_PROMPT=0` cannot stop this (askpass is a separate mechanism).
+          2. No credential was stored (Windows Credential Manager had no github.com entry),
+             so every push escalated to that interactive OAuth flow.
+      - FIX (permanent):
+          a. `.vscode/settings.json`: `git.terminalAuthentication=false` (stops VS Code
+             injecting GIT_ASKPASS into new terminals - the actual hijack switch),
+             `github.gitAuthentication=false`, `git.autofetch=false`. Active on window reload.
+          b. Stored a write-scoped fine-grained PAT (Contents: Read and write on `Projects`,
+             user `JonCorps1`) into GCM via `git credential approve` - served
+             non-interactively thereafter (no browser, instant). The lone remaining 403 was
+             a token-SCOPE gap (Contents was read-only), fixed by granting Read and write.
+          c. Repo `credential.helper` left at the system default `manager` (transient local
+             cache/empty overrides cleared) so the stored PAT serves BOTH interactive and
+             unattended pushes.
+      - CONSEQUENCE: `sync_workstation.ps1` (openhub Option 6 + the `Projects_Workstation_Sync`
+        scheduled task) and the post-commit hook now authenticate non-interactively. All
+        Git-related user blocks are permanently resolved.
+      - NOTE: fine-grained PATs expire; when this one lapses, re-run the `git credential
+        approve` block with a fresh write-scoped token (no other change needed).
 - [ ] Run `_hub\install_hub_tasks.ps1` from an interactive PowerShell to register
       `Projects_Workstation_Sync` (scheduled-task registration is denied to the
       sandbox: HRESULT 0x80070005).

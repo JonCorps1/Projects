@@ -45,5 +45,10 @@
   "files.associations": {
     "*.kicad_sch": "scheme",
     "*.kicad_pcb": "scheme"
-  }
+  },
+
+  "//auth": "Break the GitHub credential-callback deadlock: stop VS Code's built-in Git extension and the GitHub auth provider from racing Git Credential Manager's OAuth browser callback, and stop background autofetch from re-triggering auth on window focus. Added 2026-06-26 during the push-deadlock remediation.",
+  "git.terminalAuthentication": false,
+  "github.gitAuthentication": false,
+  "git.autofetch": false
 }
