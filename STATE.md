@@ -35,6 +35,16 @@
 - [x] `Master_Brain.code-workspace` multi-root cockpit: named sidebar groups + CAD/binary watcher exclusions (core dev files stay watched).
 - [x] `.vscode/settings.json` folder-mode mirror of the workspace watcher/search exclusions (2026-06-26).
 - [x] `_hub/vscode_hub.ps1` + `open_vscode_hub.bat`: VS Code project chooser (analogous to MATLAB eng_hub) - open ONE project at a time instead of force-loading every folder via the .code-workspace (2026-06-26).
+- [x] `_agent_bridge` Multi-Agent Bridge (Gemini -> Claude -> Copilot) INITIALIZED & verified (2026-06-26):
+      `orchestrator.py` watchdog runs healthy (stdlib-only; subprocess uses argv-list form,
+      no shell=True, so spaced paths never split). Launch via Ctrl+Shift+B ("Start Multi-Agent
+      Bridge") -> two terminals: Watchdog + Live Execution Log.
+- [x] Spaced-path hardening (2026-06-26): the PowerShell-launching VS Code tasks
+      ("Auto: Workstation Sync", "Bridge: Live Execution Log" in `.vscode/tasks.json`;
+      "Projects Hub" in `Master_Brain.code-workspace`) converted from `type:shell` to
+      `type:process` so VS Code passes the spaced OneDrive `${workspaceFolder}` path as one
+      literal argv element - eliminates the "'C:\...\OneDrive' is not recognized" PowerShell
+      parse error. ("Bridge: Watchdog" was already `type:process`.)
 
 ## Phase 2 - Mathematical Simulation Model Integration  -  [PENDING]
 
