@@ -86,3 +86,4 @@ Chats/
 
 # --- Tooling ---
 .idea/
+node_modules/
